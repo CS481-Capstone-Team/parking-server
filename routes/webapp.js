@@ -2,15 +2,41 @@
 // Same routes and shapes as parking-webapp/mocks/handlers.js.
 
 import { Router } from "express";
-// TODO: import the data and helpers from ../database.js once it exists.
+import { db, HOST_ESTABLISHMENT_ID } from "../database.js";
 
 export const webappRouter = Router();
+
+// A sensor is offline if it has not sent anything in this long.
+const OFFLINE_AFTER_MS = 15 * 1000;
+
+// No login for the demo, so every Host request is treated as BellevueCollege's Host.
+function hostSensors() {
+  return db.sensors.filter((sensor) => sensor.establishmentId === HOST_ESTABLISHMENT_ID);
+}
+
+// Finds which pool a sensor is in, or null if it is in none.
+function poolOfSensor(sensorId) {
+  const pool = db.pools.find((p) => p.sensors.some((s) => s.sensorId === sensorId));
+  return pool ? pool.id : null;
+}
+
+// Online if the sensor sent data recently. A sensor that never sent anything is offline.
+function isOnline(sensor) {
+  if (!sensor.lastSeen) return false;
+  return Date.now() - new Date(sensor.lastSeen).getTime() < OFFLINE_AFTER_MS;
+}
 
 // ---------- Host ----------
 
 // H-01: every sensor with its status, battery, and the pool it is in.
 webappRouter.get("/api/sensors", (req, res) => {
-  // TODO
+  const sensors = hostSensors().map((sensor) => ({
+    id: sensor.id,
+    online: isOnline(sensor),
+    battery: sensor.battery,
+    poolId: poolOfSensor(sensor.id),
+  }));
+  res.json(sensors);
 });
 
 // H-02: every car event from the Host's sensors. The page filters and sorts.
