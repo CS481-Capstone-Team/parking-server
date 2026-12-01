@@ -26,6 +26,32 @@ node fake-sensor.js
 
 To reset all data, stop the server and delete `data/database.json`.
 
+## Debugging with a Pico over USB
+
+No WiFi needed. The Pico prints its data over USB, and `parking-sensor/tools/bridge.py` posts it to this server on the same laptop.
+
+1. Plug the Pico into the laptop.
+2. Install mpremote once: `pip install mpremote`
+3. Start this server: `npm start`
+4. Close MicroPico's terminal in VS Code. Only one program can use the Pico's port.
+5. Keep magnets and metal away from the sensors. They calibrate at boot.
+6. In a second terminal, in the `parking-sensor` folder:
+   ```
+   mpremote run main.py | python tools/bridge.py
+   ```
+   Use Git Bash or cmd if the output lags in PowerShell.
+7. `Ctrl+C` stops the Pico and the bridge.
+
+Every 5 seconds the bridge prints `bridge: posted 200`, and the server prints the events it got, with a time for each:
+
+```
+Received events: [ { timestamp: '2026-12-01T19:17:02.589Z', direction: 'in', speed: 0.45 } ]
+```
+
+`Received events: []` means no car passed since the last one.
+
+If the bridge prints `post failed`, the server is not running.
+
 ## Folder structure (tentative)
 
 ```

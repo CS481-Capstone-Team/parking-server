@@ -1,34 +1,23 @@
-// Sensor routes. Sensors push their data here.
+// Sensor routes. Sensors push their data here, directly or through parking-sensor/tools/bridge.py.
 
 import { Router } from "express";
-import { db, addEvents } from "../database.js";
 
 export const sensorRouter = Router();
 
-// S-01: a sensor sends its battery and new events. Body: { sensorId, battery, events: [{ timestamp, direction, speed }] }
+// S-01: a sensor sends its battery and new events. Body: { sensorId, battery, events: [{ ageMs, direction, speed }] }
 // No events means the sensor is just saying it is alive.
 sensorRouter.post("/api/sensor-data", (req, res) => {
-  const { sensorId, battery, events = [] } = req.body ?? {};
+  const { events = [] } = req.body ?? {};
 
-  const sensor = db.sensors.find((s) => s.id === sensorId);
-  if (!sensor) {
-    return res.status(404).json({ error: "Sensor not found." });
-  }
+  // The sensor has no clock, so ageMs (how long ago the pass happened) is turned into a time here.
+  const now = Date.now();
+  const received = events.map(({ ageMs, direction, speed }) => ({
+    timestamp: new Date(now - ageMs).toISOString(),
+    direction,
+    speed,
+  }));
 
-  // lastSeen is how the webapp knows the sensor is online.
-  sensor.battery = battery;
-  sensor.lastSeen = new Date().toISOString();
-
-  // Uses the sensor's time if it sent one, so events held while offline keep their real time.
-  // addEvents also saves, which writes the battery and lastSeen too.
-  addEvents(
-    events.map(({ timestamp, direction, speed }) => ({
-      sensorId,
-      timestamp: timestamp ?? sensor.lastSeen,
-      direction,
-      speed,
-    })),
-  );
+  console.log("Received events:", received);
 
   res.json({ ok: true });
 });
