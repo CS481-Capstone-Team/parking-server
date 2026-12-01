@@ -37,9 +37,8 @@ No WiFi needed. The Pico prints its data over USB, and `parking-sensor/tools/bri
 5. Keep magnets and metal away from the sensors. They calibrate at boot.
 6. In a second terminal, in the `parking-sensor` folder:
    ```
-   mpremote run main.py | python tools/bridge.py
+   python tools/bridge.py
    ```
-   Use Git Bash or cmd if the output lags in PowerShell.
 7. `Ctrl+C` stops the Pico and the bridge.
 
 Every 5 seconds the bridge prints `bridge: posted 200`, and the server prints the events it got, with a time for each:
