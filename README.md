@@ -48,7 +48,7 @@ Received events: [
   {
     sensorId: 'sensor-1',
     timestamp: '2026-12-01T19:17:02.589Z',
-    direction: 'in',
+    direction: 'AB',
     speed: 0.45
   }
 ]
@@ -87,11 +87,11 @@ Server requirements for the Capstone 1 demonstration on December 2, 2026. Small 
 
 | ID | Requirement |
 | --- | --- |
-| S-01 | **Receive sensor data:** `POST /api/sensor-data`, body `{ sensorId, battery, events: [{ ageMs, direction, speed }] }`. `ageMs` is how long ago the car passed, since the sensor has no clock; the server turns it into a timestamp. Save the events and battery, and set `lastSeen` to now. Unknown sensor returns 404, bad body returns 400. Empty `events` is just a heartbeat. |
+| S-01 | **Receive sensor data:** `POST /api/sensor-data`, body `{ sensorId, battery, events: [{ ageMs, direction, speed }] }`. `ageMs` is how long ago the car passed, since the sensor has no clock; the server turns it into a timestamp. `direction` is `AB` (sensor A triggered first) or `BA`. Save the events and battery, and set `lastSeen` to now. Unknown sensor returns 404, bad body returns 400. Empty `events` is just a heartbeat. |
 | S-02 | **Sensor online status:** online if `lastSeen` is within the last 15 seconds, offline otherwise. |
 | S-03 | **Hard-coded data:** one Host (establishment `est-1`, BellevueCollege), its 2 sensors (`sensor-1`, `sensor-2`), and a few other establishments for Guest search. No accounts, no sign-in. |
 | S-04 | **Keep data:** save all data to one JSON file, so nothing is lost on restart. |
 | S-05 | **Host routes:** `GET /api/sensors`, `GET /api/events`, `GET /api/pools`, `POST /api/pools`, `PATCH /api/pools/:id`, `POST /api/pools/:id/count`. Same shapes and checks as the webapp mocks (`parking-webapp/mocks/handlers.js`). |
 | S-06 | **Guest routes:** `GET /api/establishments?name=`, `GET /api/establishments/:id/pools`. Same shapes as the webapp mocks. |
-| S-07 | **Pool count:** `resetCount` + "in" events − "out" events, counting only events after `resetAt`. The sensor's role in the pool decides in or out, not the event's direction. |
+| S-07 | **Pool count:** `resetCount` + "in" events − "out" events, counting only events after `resetAt`. Pool sensors are `{ sensorId, flipped }`: `AB` counts as in and `BA` as out, the other way round if `flipped`. A pool needs at least one sensor. |
 | S-08 | **Errors:** `{ error: "message" }` with status 400 or 404, like the mocks. |

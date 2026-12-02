@@ -83,7 +83,7 @@ function checkSensors(sensors, poolId) {
   }
 
   const seen = new Set();
-  for (const { sensorId, role } of sensors) {
+  for (const { sensorId, flipped = false } of sensors) {
     if (!hostSensors().some((s) => s.id === sensorId)) {
       return `Sensor ${sensorId} does not exist.`;
     }
@@ -94,17 +94,14 @@ function checkSensors(sensors, poolId) {
     if (owner && owner !== poolId) {
       return `Sensor ${sensorId} is already in another pool.`;
     }
-    if (role !== "in" && role !== "out") {
-      return `Sensor ${sensorId} must be "in" or "out".`;
+    if (typeof flipped !== "boolean") {
+      return `Sensor ${sensorId} flipped must be true or false.`;
     }
     seen.add(sensorId);
   }
 
-  if (!sensors.some((s) => s.role === "in")) {
-    return "Pool needs at least one in sensor.";
-  }
-  if (!sensors.some((s) => s.role === "out")) {
-    return "Pool needs at least one out sensor.";
+  if (sensors.length === 0) {
+    return "Pool needs at least one sensor.";
   }
   return null;
 }
@@ -141,7 +138,7 @@ function applyPoolEdit(pool, body) {
     // Keep the current count, then only count events from now on with the new sensors.
     pool.resetCount = getPoolCount(pool);
     pool.resetAt = new Date().toISOString();
-    pool.sensors = body.sensors.map(({ sensorId, role }) => ({ sensorId, role }));
+    pool.sensors = body.sensors.map(({ sensorId, flipped = false }) => ({ sensorId, flipped }));
   }
 }
 
@@ -170,7 +167,7 @@ webappRouter.get("/api/pools", (req, res) => {
   res.json(hostPools().map(toHostPool));
 });
 
-// H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, role }], isPublic? }. Private unless isPublic is true.
+// H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, flipped? }], isPublic? }. Private unless isPublic is true.
 webappRouter.post("/api/pools", (req, res) => {
   const body = req.body ?? {};
   const problem = checkNewPool(body);
@@ -184,7 +181,7 @@ webappRouter.post("/api/pools", (req, res) => {
     name: body.name.trim(),
     capacity: body.capacity,
     isPublic: body.isPublic ?? false,
-    sensors: body.sensors.map(({ sensorId, role }) => ({ sensorId, role })),
+    sensors: body.sensors.map(({ sensorId, flipped = false }) => ({ sensorId, flipped })),
     resetAt: new Date().toISOString(),
     resetCount: 0,
   };

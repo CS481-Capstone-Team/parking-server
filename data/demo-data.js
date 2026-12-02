@@ -27,8 +27,8 @@ export function demoData() {
         capacity: 20,
         isPublic: true,
         sensors: [
-          { sensorId: "sensor-1", role: "in" },
-          { sensorId: "sensor-2", role: "out" },
+          { sensorId: "sensor-1", flipped: false },
+          { sensorId: "sensor-2", flipped: false },
         ],
         resetAt: now,
         resetCount: 0,

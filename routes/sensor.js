@@ -19,8 +19,8 @@ function checkEvents(events) {
     if (typeof ageMs !== "number" || ageMs < 0) {
       return "ageMs must be a number of at least 0.";
     }
-    if (direction !== "in" && direction !== "out") {
-      return 'direction must be "in" or "out".';
+    if (direction !== "AB" && direction !== "BA") {
+      return 'direction must be "AB" or "BA".';
     }
     if (typeof speed !== "number") {
       return "speed must be a number.";

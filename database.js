@@ -37,7 +37,7 @@ export function getPool(id) {
 
 // A pool's count is not stored. It is worked out from events:
 // resetCount + "in" events - "out" events, for events after resetAt.
-// A sensor's role in the pool decides in or out, not the event's direction.
+// "AB" counts as in, "BA" as out, the other way round if the sensor is flipped in the pool.
 export function getPoolCount(pool) {
   const resetTime = new Date(pool.resetAt).getTime();
   let count = pool.resetCount;
@@ -46,7 +46,8 @@ export function getPoolCount(pool) {
     const member = pool.sensors.find((s) => s.sensorId === event.sensorId);
     if (!member) continue;
     if (new Date(event.timestamp).getTime() <= resetTime) continue;
-    count += member.role === "in" ? 1 : -1;
+    const isIn = (event.direction === "AB") !== member.flipped;
+    count += isIn ? 1 : -1;
   }
   return count;
 }
