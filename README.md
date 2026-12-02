@@ -44,7 +44,14 @@ No WiFi needed. The Pico prints its data over USB, and `parking-sensor/tools/bri
 Every 5 seconds the bridge prints `bridge: posted 200`, and the server prints the events it got, with a time for each:
 
 ```
-Received events: [ { timestamp: '2026-12-01T19:17:02.589Z', direction: 'in', speed: 0.45 } ]
+Received events: [
+  {
+    sensorId: 'sensor-1',
+    timestamp: '2026-12-01T19:17:02.589Z',
+    direction: 'in',
+    speed: 0.45
+  }
+]
 ```
 
 `Received events: []` means no car passed since the last one.
@@ -62,7 +69,7 @@ parking-server/
   database.js                 Loads and saves data/database.json. Pool count and shared helpers.
   fake-sensor.js              Sends fake sensor data, for testing without a real sensor.
   data/
-    demo-data.js              Starting data: establishments and sensors. Used when there is no database.json.
+    demo-data.js              Starting data: establishments, sensors, and pools. Fills database.json on first run.
     database.json             All saved data. Made on first run. Not in git.
   package.json                Scripts and dependencies.
 ```
@@ -80,7 +87,7 @@ Server requirements for the Capstone 1 demonstration on December 2, 2026. Small 
 
 | ID | Requirement |
 | --- | --- |
-| S-01 | **Receive sensor data:** `POST /api/sensor-data`, body `{ sensorId, battery, events: [{ timestamp, direction, speed }] }`. Save the events and battery, and set `lastSeen` to now. Unknown sensor returns 404. Empty `events` is just a heartbeat. |
+| S-01 | **Receive sensor data:** `POST /api/sensor-data`, body `{ sensorId, battery, events: [{ ageMs, direction, speed }] }`. `ageMs` is how long ago the car passed, since the sensor has no clock; the server turns it into a timestamp. Save the events and battery, and set `lastSeen` to now. Unknown sensor returns 404, bad body returns 400. Empty `events` is just a heartbeat. |
 | S-02 | **Sensor online status:** online if `lastSeen` is within the last 15 seconds, offline otherwise. |
 | S-03 | **Hard-coded data:** one Host (establishment `est-1`, BellevueCollege), its 2 sensors (`sensor-1`, `sensor-2`), and a few other establishments for Guest search. No accounts, no sign-in. |
 | S-04 | **Keep data:** save all data to one JSON file, so nothing is lost on restart. |
