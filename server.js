@@ -16,6 +16,11 @@ app.use(sensorRouter);
 app.use(webappRouter);
 
 // No host given, so it listens on every network address. Sensors on the WiFi can reach it.
-app.listen(PORT, () => {
+// Express 5 also calls this when the server fails to start, passing the error.
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(`Could not start server on port ${PORT}:`, err.message);
+    process.exit(1);
+  }
   console.log(`Server running at http://localhost:${PORT}`);
 });
